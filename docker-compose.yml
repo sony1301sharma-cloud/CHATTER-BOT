@@ -1,0 +1,70 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: chatter
+      POSTGRES_PASSWORD: chatter
+      POSTGRES_DB: chatter
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init-test-db.sql:/docker-entrypoint-initdb.d/10-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatter -d chatter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://chatter:chatter@db:5432/chatter
+      APP_ENV: prod
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/storage/uploads
+
+  # Vite dev server; /api is proxied to the backend container.
+  frontend:
+    image: node:24-slim  # match host npm 11; npm 10 rejects the lockfile
+    working_dir: /app
+    command: sh -c "npm ci && npx vite --host 0.0.0.0 --port 5173 --strictPort"
+    environment:
+      VITE_API_URL: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # Linux deps, kept apart from the host's Windows node_modules
+    depends_on:
+      - backend
+
+  # Full test suite on Linux (PyMuPDF / python-docx work here):
+  #   docker compose --profile test run --rm backend-test
+  backend-test:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      target: test
+    environment:
+      DATABASE_URL: postgresql+asyncpg://chatter:chatter@db:5432/chatter
+      TEST_DATABASE_URL: postgresql+asyncpg://chatter:chatter@db:5432/chatter_test
+      APP_ENV: test
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:

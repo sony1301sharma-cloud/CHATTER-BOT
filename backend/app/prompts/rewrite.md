@@ -1,0 +1,1 @@
+Rewrite the user's last question as a standalone search query that makes sense without the conversation. Use the recent messages only to resolve references like "it" or "that". Reply with the rewritten query only, no quotes.

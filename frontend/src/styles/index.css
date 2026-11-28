@@ -1,0 +1,128 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import 'highlight.js/styles/github.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-[15px] leading-[1.6] text-text antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-surface;
+  }
+  ::placeholder {
+    @apply text-muted;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.active') transparent;
+  }
+
+  /* Markdown */
+  .md > :first-child {
+    @apply mt-0;
+  }
+  .md > :last-child {
+    @apply mb-0;
+  }
+  .md p {
+    @apply my-3;
+  }
+  .md h1,
+  .md h2,
+  .md h3,
+  .md h4 {
+    @apply mb-2 mt-5 font-semibold leading-snug text-text;
+  }
+  .md h1 {
+    @apply text-xl;
+  }
+  .md h2 {
+    @apply text-lg;
+  }
+  .md h3 {
+    @apply text-base;
+  }
+  .md ul {
+    @apply my-3 list-disc pl-6;
+  }
+  .md ol {
+    @apply my-3 list-decimal pl-6;
+  }
+  .md li {
+    @apply my-1;
+  }
+  .md a {
+    @apply text-primary underline underline-offset-2 hover:text-primary-strong;
+  }
+  .md blockquote {
+    @apply my-3 border-l-2 border-active pl-4 text-muted;
+  }
+  .md hr {
+    @apply my-5 border-border;
+  }
+  .md :not(pre) > code {
+    @apply rounded-md bg-composer px-1.5 py-0.5 font-mono text-[0.9em];
+  }
+  .md table {
+    @apply w-full border-collapse text-sm;
+  }
+  .md th,
+  .md td {
+    @apply border border-border px-3 py-2 text-left align-top;
+  }
+  .md th {
+    @apply bg-hover font-semibold;
+  }
+  .md .table-wrap {
+    @apply my-3 overflow-x-auto;
+  }
+  .md pre code.hljs {
+    background: transparent;
+    padding: 0;
+  }
+}
+
+@layer components {
+  .pdf-mark {
+    @apply rounded-sm bg-primary/30 text-transparent;
+  }
+  .md-streaming > :last-child:not(pre):not(.table-wrap)::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: theme('colors.primary.DEFAULT');
+    animation: caret-blink 1s steps(2) infinite;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}

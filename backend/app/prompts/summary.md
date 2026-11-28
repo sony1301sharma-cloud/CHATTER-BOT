@@ -1,0 +1,1 @@
+Summarise the conversation so far in at most 200 words, keeping facts, names, numbers, decisions and open questions the assistant may need later. If a previous summary is given, update it. Reply with the summary only.
