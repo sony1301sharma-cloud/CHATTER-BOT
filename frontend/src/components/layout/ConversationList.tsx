@@ -65,7 +65,7 @@ function Row({ convo, onDelete }: RowProps) {
   }
 
   return (
-    <li className="group relative">
+    <li className={cn('group relative', menuOpen && 'z-20')}>
       <NavLink
         to={`/c/${convo.id}`}
         className={({ isActive }) =>
@@ -86,6 +86,7 @@ function Row({ convo, onDelete }: RowProps) {
         )}
       >
         <Menu
+          portal
           label={`Actions for ${convo.title}`}
           onOpenChange={setMenuOpen}
           items={[
